@@ -1,13 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 /* Function Prototypes */
 void tshell_loop(void);
 char *read_line(void);
 char **parse_tokens(char *input);
-int tshell_exec(char **tokens);
+int tshell_exec(char **args);
 
 /* Shell Function Prototypes */
 char *echo();
@@ -33,8 +34,7 @@ void tshell_loop(void) {
     }
 
     args = parse_tokens(input_line);
-
-    /* status = tshell_exec(args); */
+    status = tshell_exec(args);
 
     free(input_line);
     free(args);
@@ -59,9 +59,6 @@ char *read_line(void) {
 }
 
 char **parse_tokens(char *input) {
-
-  // TODO: Take in the previous user input and separate into tokens saying what
-  // we want.
 
   // Allows tokens of size 64
   int bufsize = 64;
@@ -94,7 +91,29 @@ char **parse_tokens(char *input) {
   return tokens;
 }
 
-/* int tshell_exec(char **tokens) { return NULL; } */
+int tshell_exec(char **args) {
+
+  pid_t pid, wpid;
+  int status;
+
+  pid = fork();
+  if (pid == 0) {
+    if (execvp(args[0], args) == -1) {
+      exit(-1);
+    }
+    exit(-1);
+  } else if (pid < 0) {
+    // some other error
+    exit(-1);
+  } else {
+    do {
+      wpid = waitpid(pid, &status, 0);
+    } while (!WIFEXITED(status) && !WIFSIGNALED(status));
+  }
+
+  return 1;
+}
+
 /* char *echo() { return NULL; } */
 
 int main(int argc, char **argv) {
