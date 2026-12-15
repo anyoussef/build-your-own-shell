@@ -9,6 +9,7 @@ void tshell_loop(void);
 char *read_line(void);
 char **parse_tokens(char *input);
 int tshell_exec(char **args);
+char *tshell_pwd(void);
 
 /* Shell Function Prototypes */
 char *echo();
@@ -20,12 +21,14 @@ char *echo();
 
 void tshell_loop(void) {
 
+  char *curr_working_dir = tshell_pwd();
+
   char *input_line;
   char **args;
   int status = 0;
 
   for (;;) {
-    printf("~-> ");
+    printf("%s | ~-> ", curr_working_dir);
 
     input_line = read_line();
     if (input_line == NULL) {
@@ -113,6 +116,8 @@ int tshell_exec(char **args) {
 
   return 0;
 }
+
+char *tshell_pwd(void) { return getcwd(NULL, 0); }
 
 /* char *echo() { return NULL; } */
 
