@@ -25,7 +25,7 @@ void tshell_loop(void) {
   int status = 0;
 
   for (;;) {
-    // puts("~-> ");
+    printf("~-> ");
 
     input_line = read_line();
     if (input_line == NULL) {
@@ -111,7 +111,7 @@ int tshell_exec(char **args) {
     } while (!WIFEXITED(status) && !WIFSIGNALED(status));
   }
 
-  return 1;
+  return 0;
 }
 
 /* char *echo() { return NULL; } */
