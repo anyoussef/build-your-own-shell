@@ -23,31 +23,38 @@ void tshell_loop(void) {
   int status = 0;
   int i = 0;
 
-  while (1) {
-    puts("~-> ");
+  for (;;) {
+    // puts("~-> ");
+
     input_line = read_line();
+    if (input_line == NULL) {
+      printf("Error reading input\n");
+      exit(-1);
+    }
+
     /* args = parse_tokens(input_line); */
     /* status = tshell_exec(args); */
+
+    printf("%s\n", input_line);
 
     free(input_line);
     free(args);
 
-    if (i == 50)
-      status = 1;
-
     if (status != 0)
       exit(status);
-
-    ++i;
-    usleep(50000);
   }
 }
 
-char *read_line() {
+char *read_line(void) {
+  // Set untilitizaed pointers to NULL
+  char *buffer = NULL;
+  size_t len = 0;
 
-  // TODO read a line into a buffer for returning to be parsed
-
-  return NULL;
+  if (getline(&buffer, &len, stdin) == -1) {
+    free(buffer);
+    return NULL;
+  }
+  return buffer;
 }
 
 /* char **parse_tokens(char *input) { return NULL; } */
