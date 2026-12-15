@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 /* Function Prototypes */
@@ -21,7 +22,6 @@ void tshell_loop(void) {
   char *input_line;
   char **args;
   int status = 0;
-  int i = 0;
 
   for (;;) {
     // puts("~-> ");
@@ -32,10 +32,9 @@ void tshell_loop(void) {
       exit(-1);
     }
 
-    /* args = parse_tokens(input_line); */
-    /* status = tshell_exec(args); */
+    args = parse_tokens(input_line);
 
-    printf("%s\n", input_line);
+    /* status = tshell_exec(args); */
 
     free(input_line);
     free(args);
@@ -50,6 +49,8 @@ char *read_line(void) {
   char *buffer = NULL;
   size_t len = 0;
 
+  // getline returns -1 if he value -1 is returned if an error occurs, or if
+  // end-of-file is reached.
   if (getline(&buffer, &len, stdin) == -1) {
     free(buffer);
     return NULL;
@@ -57,7 +58,42 @@ char *read_line(void) {
   return buffer;
 }
 
-/* char **parse_tokens(char *input) { return NULL; } */
+char **parse_tokens(char *input) {
+
+  // TODO: Take in the previous user input and separate into tokens saying what
+  // we want.
+
+  // Allows tokens of size 64
+  int bufsize = 64;
+  int position = 0;
+  char **tokens = malloc(bufsize * sizeof(char *));
+  char *token;
+
+  if (!tokens) {
+    fprintf(stderr, "tshell: allocation error\n");
+    exit(-1);
+  }
+
+  token = strtok(input, " \t\r\n\a");
+  while (token != NULL) {
+    tokens[position] = token;
+    position++;
+
+    if (position >= bufsize) {
+      bufsize += 64;
+      tokens = realloc(tokens, sizeof(char *));
+      if (!tokens) {
+        fprintf(stderr, "tshell: allocation error\n");
+        exit(-1);
+      }
+    }
+
+    token = strtok(NULL, " \t\r\n\a");
+  }
+  tokens[position] = NULL;
+  return tokens;
+}
+
 /* int tshell_exec(char **tokens) { return NULL; } */
 /* char *echo() { return NULL; } */
 
